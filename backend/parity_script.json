@@ -1,0 +1,438 @@
+{
+  "cases": [
+    {
+      "name": "scripted demo with commander actions",
+      "overrides": {},
+      "ticks": 900,
+      "sample_every": 3,
+      "auto_approve_every": 3,
+      "no_auto_approve": [
+        [
+          40,
+          80
+        ]
+      ],
+      "steps": [
+        {
+          "tick": 20,
+          "cmd": {
+            "type": "weather",
+            "value": "RAIN"
+          }
+        },
+        {
+          "tick": 47,
+          "cmd": {
+            "type": "override_first",
+            "zone": "Z30"
+          }
+        },
+        {
+          "tick": 48,
+          "cmd": {
+            "type": "approve_first"
+          }
+        },
+        {
+          "tick": 76,
+          "cmd": {
+            "type": "override_first",
+            "zone": "ZNOPE"
+          }
+        },
+        {
+          "tick": 77,
+          "cmd": {
+            "type": "approve_first"
+          }
+        },
+        {
+          "tick": 80,
+          "cmd": {
+            "type": "block",
+            "zone": "Z52"
+          }
+        },
+        {
+          "tick": 90,
+          "cmd": {
+            "type": "block",
+            "zone": "Z40"
+          }
+        },
+        {
+          "tick": 95,
+          "cmd": {
+            "type": "block",
+            "zone": "Z41"
+          }
+        },
+        {
+          "tick": 150,
+          "cmd": {
+            "type": "weather",
+            "value": "STORM"
+          }
+        },
+        {
+          "tick": 180,
+          "cmd": {
+            "type": "block",
+            "zone": "Z5"
+          }
+        },
+        {
+          "tick": 181,
+          "cmd": {
+            "type": "block",
+            "zone": "Z5"
+          }
+        },
+        {
+          "tick": 260,
+          "cmd": {
+            "type": "blackout"
+          }
+        },
+        {
+          "tick": 262,
+          "cmd": {
+            "type": "approve_first"
+          }
+        },
+        {
+          "tick": 300,
+          "cmd": {
+            "type": "clear_blocks"
+          }
+        },
+        {
+          "tick": 350,
+          "cmd": {
+            "type": "weather",
+            "value": "CLEAR"
+          }
+        },
+        {
+          "tick": 400,
+          "cmd": {
+            "type": "override",
+            "id": "P9999",
+            "zone": "Z1"
+          }
+        },
+        {
+          "tick": 402,
+          "cmd": {
+            "type": "nonsense"
+          }
+        },
+        {
+          "tick": 450,
+          "cmd": {
+            "type": "block",
+            "zone": "Z57"
+          }
+        },
+        {
+          "tick": 500,
+          "cmd": {
+            "type": "weather",
+            "value": "HAIL"
+          }
+        },
+        {
+          "tick": 600,
+          "cmd": {
+            "type": "block",
+            "zone": "Z20"
+          }
+        },
+        {
+          "tick": 700,
+          "cmd": {
+            "type": "clear_blocks"
+          }
+        },
+        {
+          "tick": 800,
+          "cmd": {
+            "type": "reset"
+          }
+        }
+      ]
+    },
+    {
+      "name": "stress: one supplier, many survivors, storm, isolated zone",
+      "overrides": {
+        "fleet": {
+          "scanners": 4,
+          "suppliers": 1
+        },
+        "params": {
+          "spawn_start": 10,
+          "spawn_every": 5,
+          "max_survivors": 6,
+          "drain": 1.1
+        },
+        "events": [
+          {
+            "tick": 1,
+            "type": "block",
+            "zone": "Z2"
+          },
+          {
+            "tick": 1,
+            "type": "block",
+            "zone": "Z6"
+          },
+          {
+            "tick": 1,
+            "type": "block",
+            "zone": "Z7"
+          },
+          {
+            "tick": 1,
+            "type": "block",
+            "zone": "Z8"
+          },
+          {
+            "tick": 33,
+            "type": "battery",
+            "drone": "S1",
+            "level": 15
+          },
+          {
+            "tick": 45,
+            "type": "blackout"
+          }
+        ]
+      },
+      "ticks": 700,
+      "sample_every": 2,
+      "auto_approve_every": 7,
+      "no_auto_approve": [],
+      "steps": [
+        {
+          "tick": 1,
+          "cmd": {
+            "type": "weather",
+            "value": "STORM"
+          }
+        },
+        {
+          "tick": 200,
+          "cmd": {
+            "type": "clear_blocks"
+          }
+        },
+        {
+          "tick": 350,
+          "cmd": {
+            "type": "blackout"
+          }
+        },
+        {
+          "tick": 360,
+          "cmd": {
+            "type": "blackout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fleet control, randomize, override requeue, invalid inputs",
+      "overrides": {},
+      "ticks": 260,
+      "sample_every": 2,
+      "auto_approve_every": 5,
+      "no_auto_approve": [
+        [
+          40,
+          80
+        ]
+      ],
+      "steps": [
+        {
+          "tick": 5,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "scanner"
+          }
+        },
+        {
+          "tick": 6,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "supplier"
+          }
+        },
+        {
+          "tick": 7,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "bad_type"
+          }
+        },
+        {
+          "tick": 12,
+          "cmd": {
+            "type": "remove_drone",
+            "drone_type": "scanner"
+          }
+        },
+        {
+          "tick": 13,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "scanner"
+          }
+        },
+        {
+          "tick": 14,
+          "cmd": {
+            "type": "remove_drone",
+            "drone_type": "bad_type"
+          }
+        },
+        {
+          "tick": 47,
+          "cmd": {
+            "type": "override_first",
+            "zone": "Z30"
+          }
+        },
+        {
+          "tick": 55,
+          "cmd": {
+            "type": "remove_drone",
+            "drone_type": "supplier"
+          }
+        },
+        {
+          "tick": 70,
+          "cmd": {
+            "type": "randomize_survivors",
+            "seed": "abc"
+          }
+        },
+        {
+          "tick": 71,
+          "cmd": {
+            "type": "randomize_survivors",
+            "seed": -5
+          }
+        },
+        {
+          "tick": 72,
+          "cmd": {
+            "type": "randomize_survivors",
+            "seed": 1.5
+          }
+        },
+        {
+          "tick": 73,
+          "cmd": {
+            "type": "randomize_survivors",
+            "seed": true
+          }
+        },
+        {
+          "tick": 75,
+          "cmd": {
+            "type": "randomize_survivors",
+            "seed": 1797155809123
+          }
+        },
+        {
+          "tick": 110,
+          "cmd": {
+            "type": "randomize_survivors"
+          }
+        },
+        {
+          "tick": 140,
+          "cmd": {
+            "type": "reset"
+          }
+        },
+        {
+          "tick": 180,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "scanner"
+          }
+        },
+        {
+          "tick": 200,
+          "cmd": {
+            "type": "reset"
+          }
+        }
+      ]
+    },
+    {
+      "name": "blocked override, duplicate dispatch guard, queued supplier removal",
+      "overrides": {},
+      "ticks": 160,
+      "sample_every": 2,
+      "auto_approve_every": 0,
+      "no_auto_approve": [],
+      "steps": [
+        {
+          "tick": 15,
+          "cmd": {
+            "type": "weather",
+            "value": "STORM"
+          }
+        },
+        {
+          "tick": 47,
+          "cmd": {
+            "type": "override_first",
+            "zone": "Z7"
+          }
+        },
+        {
+          "tick": 48,
+          "cmd": {
+            "type": "approve_first"
+          }
+        },
+        {
+          "tick": 52,
+          "cmd": {
+            "type": "remove_drone",
+            "drone_type": "supplier"
+          }
+        },
+        {
+          "tick": 70,
+          "cmd": {
+            "type": "approve_first"
+          }
+        },
+        {
+          "tick": 90,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "scanner"
+          }
+        },
+        {
+          "tick": 95,
+          "cmd": {
+            "type": "add_drone",
+            "drone_type": "supplier"
+          }
+        },
+        {
+          "tick": 120,
+          "cmd": {
+            "type": "approve_first"
+          }
+        }
+      ]
+    }
+  ]
+}
