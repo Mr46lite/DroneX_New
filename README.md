@@ -148,5 +148,5 @@ Want to fix more bugs and refine the prototype
 
 ## Team - DroneX
 
-- N KRISHNA TEJ [TEAM LEADER]
-- G THEERTHA REDDY [TEAM MEMBER]
+- N KRISHNA TEJ
+- G THEERTHA REDDY
