@@ -1,0 +1,84 @@
+{
+  "name": "Chennai coastal flood response",
+  "base": {
+    "lat": 13.06,
+    "lng": 80.265
+  },
+  "polygon": [
+    [
+      13.11,
+      80.25
+    ],
+    [
+      13.11,
+      80.295
+    ],
+    [
+      13.08,
+      80.3
+    ],
+    [
+      13.04,
+      80.29
+    ],
+    [
+      13.01,
+      80.275
+    ],
+    [
+      13.01,
+      80.23
+    ],
+    [
+      13.06,
+      80.21
+    ]
+  ],
+  "cell": 0.01,
+  "fleet": {
+    "scanners": 4,
+    "suppliers": 2
+  },
+  "params": {
+    "speed": 0.005,
+    "return_factor": 1.5,
+    "supplier_factor": 1.2,
+    "drain": 0.6,
+    "charge": 2.5,
+    "low_battery": 20,
+    "scan_dwell": 2,
+    "deliver_dwell": 2,
+    "sweep_pause": 10,
+    "spawn_start": 60,
+    "spawn_every": 20,
+    "max_survivors": 3,
+    "blackout_length": 20,
+    "seed": 20260607
+  },
+  "weather": {
+    "CLEAR": 1.0,
+    "RAIN": 1.3,
+    "STORM": 1.6
+  },
+  "survivors": [
+    "Z57",
+    "Z52"
+  ],
+  "events": [
+    {
+      "tick": 8,
+      "type": "block",
+      "zone": "Z7"
+    },
+    {
+      "tick": 33,
+      "type": "battery",
+      "drone": "S1",
+      "level": 15
+    },
+    {
+      "tick": 45,
+      "type": "blackout"
+    }
+  ]
+}

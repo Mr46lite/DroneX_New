@@ -1,0 +1,115 @@
+/* Drone cards, map markers, Leaflet dark theme, and responsive layout. */
+.drone-card {
+  background: var(--card); border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease; color: #fff;
+}
+.drone-card:hover { border-color: var(--accent); background: rgba(30, 41, 59, 0.96); }
+.drone-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.drone-type { font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+.drone-stat { font-size: 10px; color: var(--soft); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 5px; }
+.bat-bg { width: 100%; height: 4px; background: var(--border); margin-top: 4px; border-radius: 2px; overflow: hidden; }
+.bat-fill { height: 100%; background: var(--ok); transition: width 0.3s ease; }
+
+/* ---------- Map markers (keep Leaflet's position: absolute intact!) ---------- */
+@keyframes radarPulse {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+@keyframes pulseRed {
+  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+.base-station {
+  box-sizing: border-box; background: #450a0a; color: #fecaca; border: 2px solid var(--danger);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+}
+.drone-icon-container { position: absolute; width: 44px; height: 44px; }
+.drone-icon-inner {
+  position: relative; width: 100%; height: 100%;
+  display: flex; justify-content: center; align-items: center;
+  transform: scale(var(--drone-scale, 1)); transform-origin: center center;
+}
+.scanner-ring {
+  position: absolute; top: 50%; left: 50%; width: 46px; height: 46px;
+  border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 50%;
+  background: rgba(56, 189, 248, 0.06); pointer-events: none;
+  animation: radarPulse 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.civilian-marker {
+  box-sizing: border-box; background: var(--danger); border: 2px solid #fff;
+  border-radius: 50%; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.civilian-marker::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 14px;
+  border: 2px solid #fca5a5; border-radius: 50%; pointer-events: none;
+  animation: pulseRed 1.5s infinite ease-out;
+}
+.obstacle-marker {
+  box-sizing: border-box; background: var(--orange); border: 2px solid #fed7aa;
+  border-radius: 50%; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Dark Leaflet popups, tooltips, zoom controls, attribution ---------- */
+.zone-tip { background: var(--bg); color: #e2e8f0; border: 1px solid var(--border); font-size: 11px; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.leaflet-container a.leaflet-popup-close-button:hover { color: var(--text); }
+.leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.82) !important; color: var(--muted) !important;
+  font-size: 10px !important; border-top-left-radius: 4px;
+}
+.leaflet-control-attribution a { color: var(--accent) !important; }
+#zoom-controls {
+  position: absolute; bottom: 28px; right: 10px; z-index: 950;
+  display: flex; gap: 4px;
+}
+#zoom-controls .btn.sm { min-width: 30px; padding: 5px 8px; font-size: 12px; }
+#map-legend {
+  position: absolute; bottom: 64px; right: 10px; z-index: 940;
+  display: flex; flex-direction: column; gap: 4px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+  padding: 7px 9px; font-size: 11px; color: var(--soft);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+#map-legend span { display: flex; align-items: center; gap: 6px; }
+#map-legend .sw {
+  width: 10px; height: 10px; border-radius: 2px; border: 1px solid; flex-shrink: 0;
+}
+#map-legend .sw.unscanned { background: rgba(56, 189, 248, 0.12); border-color: #475569; }
+#map-legend .sw.scanning  { background: rgba(56, 189, 248, 0.34); border-color: #38bdf8; }
+#map-legend .sw.scanned   { background: rgba(74, 222, 128, 0.28); border-color: #166534; }
+#map-legend .sw.survivor  { background: rgba(239, 68, 68, 0.42); border-color: #ef4444; }
+#map-legend .sw.aided     { background: rgba(34, 197, 94, 0.48); border-color: #22c55e; }
+#map-legend .sw.blocked   { background: rgba(249, 115, 22, 0.48); border-color: #ea580c; }
+
+/* ---------- Tablet and phone responsive layout ---------- */
+@media (max-width: 1024px) {
+  #btn-fleet { display: inline-block; }
+  #left-panel {
+    display: none; top: auto; bottom: 124px; left: 10px; right: 10px;
+    width: auto; max-height: 44dvh; z-index: 1050;
+  }
+  #left-panel.open { display: flex; }
+  body.fleet-open #commander-panel { display: none; }
+  body.fleet-open #btn-fleet { background: var(--accent); color: var(--bg); }
+  #terminal-panel {
+    left: 10px; right: 10px; bottom: 26px; max-width: none; margin: 0; height: 92px;
+    font-size: 11px; padding: 8px 10px;
+  }
+  #right-stack { width: calc(100% - 20px); max-height: 40dvh; gap: 6px; }
+  .top-bar-controls { gap: 5px; }
+  .btn { padding: 6px 8px; font-size: 11px; }
+  #commander-panel.empty { display: none; }
+  #zoom-controls { bottom: 126px; right: 10px; }
+  #map-legend {
+    bottom: 126px; left: 10px; right: auto; flex-direction: row; flex-wrap: wrap;
+    max-width: calc(100vw - 134px); padding: 5px 8px; gap: 6px; font-size: 11px;
+  }
+  .leaflet-control-attribution { max-width: 100vw; font-size: 10px !important; }
+}

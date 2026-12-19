@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DroneX Command System - Advanced SAR</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M7 7l18 18M25 7L7 25' stroke='%23cbd5e1' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2338bdf8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E" />
+
+    <!-- Leaflet & MapLibre GL for the dark map style -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+    <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
+
+    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style-map.css?v=2" />
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <!-- Fleet telemetry + mission summary -->
+    <aside id="left-panel" aria-label="Fleet telemetry">
+        <h3 class="panel-title">Fleet Telemetry</h3>
+        <div id="mission-bar">
+            <div class="mission-line"><span id="m-tick">Tick 0</span><span id="m-sweep">Sweep 1</span><span id="m-cov">Coverage 0%</span></div>
+            <div class="bat-bg"><div id="m-cov-fill" class="bat-fill cov"></div></div>
+            <div class="mission-line"><span id="m-comms">Comms OK</span><span id="m-weather">Weather CLEAR</span></div>
+        </div>
+        <div id="fleet-controls">
+            <div class="fleet-row">
+                <span class="fleet-label">Scanners <b id="cnt-scanners">4</b></span>
+                <div class="fleet-btns">
+                    <button id="btn-rem-scanner" class="btn sm" type="button" aria-label="Remove scanner">−</button>
+                    <button id="btn-add-scanner" class="btn sm" type="button" aria-label="Add scanner">+</button>
+                </div>
+            </div>
+            <div class="fleet-row">
+                <span class="fleet-label">Suppliers <b id="cnt-suppliers">2</b></span>
+                <div class="fleet-btns">
+                    <button id="btn-rem-supplier" class="btn sm" type="button" aria-label="Remove supplier">−</button>
+                    <button id="btn-add-supplier" class="btn sm" type="button" aria-label="Add supplier">+</button>
+                </div>
+            </div>
+        </div>
+        <div id="drone-list"></div>
+    </aside>
+
+    <!-- Controls, weather and the commander's decisions -->
+    <div id="right-stack">
+        <div class="top-bar-controls">
+            <button id="mode-badge" class="badge connecting" type="button" title="">Connecting...</button>
+            <button id="btn-fleet" class="btn" type="button" aria-expanded="false" aria-controls="left-panel">Fleet</button>
+        </div>
+        <div class="top-bar-controls">
+            <button id="btn-obstacle" class="btn" type="button">Drop Obstacle: OFF</button>
+            <button id="btn-clear" class="btn" type="button">Clear Obstacles</button>
+            <button id="btn-weather" class="btn" type="button">Weather Setup</button>
+            <button id="btn-blackout" class="btn" type="button">Comms Blackout</button>
+            <button id="btn-randomize" class="btn" type="button">Randomize</button>
+            <button id="btn-reset" class="btn" type="button">Restart</button>
+        </div>
+
+        <div id="weather-panel" aria-label="Environment settings">
+            <button id="weather-close" class="weather-close" type="button" aria-label="Close weather panel">×</button>
+            <h4 class="panel-title">Environment Settings</h4>
+            <label class="weather-opt"><input type="radio" name="wx" value="CLEAR" checked> Clear (normal drain)</label>
+            <label class="weather-opt"><input type="radio" name="wx" value="RAIN"> Heavy Rain (+30% drain)</label>
+            <label class="weather-opt"><input type="radio" name="wx" value="STORM"> Storm (+60% drain)</label>
+        </div>
+
+        <section id="commander-panel" aria-live="polite">
+            <h4 class="panel-title">Commander</h4>
+            <div id="proposal-list"></div>
+        </section>
+    </div>
+
+    <div id="map-legend" aria-label="Map zone legend">
+        <span><i class="sw unscanned"></i>Unscanned</span>
+        <span><i class="sw scanning"></i>Scanning</span>
+        <span><i class="sw scanned"></i>Scanned</span>
+        <span><i class="sw survivor"></i>Survivor</span>
+        <span><i class="sw aided"></i>Aided</span>
+        <span><i class="sw blocked"></i>Blocked</span>
+    </div>
+
+    <div id="zoom-controls" aria-label="Map zoom controls">
+        <button id="btn-zoom-in" class="btn sm" type="button" aria-label="Zoom in">+</button>
+        <button id="btn-zoom-out" class="btn sm" type="button" aria-label="Zoom out">−</button>
+        <button id="btn-zoom-fit" class="btn sm" type="button" aria-label="Fit mission area">Fit</button>
+    </div>
+
+    <div id="pick-banner" role="status" aria-live="polite" hidden></div>
+
+    <div id="terminal-panel" aria-label="Mission log">
+        <div id="term-status">[SYSTEM INITIALIZED] Loading scenario...</div>
+        <div id="terminal-out"></div>
+    </div>
+
+    <script src="engine-geom.js?v=2"></script>
+    <script src="engine-astar.js?v=2"></script>
+    <script src="engine-agents.js?v=2"></script>
+    <script src="engine-scanners.js?v=2"></script>
+    <script src="engine-suppliers.js?v=2"></script>
+    <script src="engine-battery.js?v=2"></script>
+    <script src="engine-events.js?v=2"></script>
+    <script src="engine-commands.js?v=2"></script>
+    <script src="engine.js?v=2"></script>
+    <script src="ui-config.js?v=2"></script>
+    <script src="ui-map.js?v=2"></script>
+    <script src="ui-drones.js?v=2"></script>
+    <script src="ui-panels.js?v=2"></script>
+    <script src="ui-actions.js?v=2"></script>
+    <script src="ui-net.js?v=2"></script>
+    <script src="app.js?v=2"></script>
+</body>
+</html>
